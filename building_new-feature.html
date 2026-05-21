@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --lavender: #c4b5fd;
+    --lavender-dark: #7c3aed;
+    --lavender-light: #ede9fe;
+    --pink: #f9a8d4;
+    --pink-dark: #be185d;
+    --pink-light: #fce7f3;
+    --gold: #fbbf24;
+    --gold-light: #fef3c7;
+    --white: #ffffff;
+    --soft-gray: #f8f7ff;
+    --text-dark: #1a1035;
+    --text-mid: #4c3d7a;
+    --text-light: #8b7cb8;
+    --glass: rgba(255,255,255,0.72);
+    --glass-border: rgba(196,181,253,0.35);
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #fce7f3 0%, #ede9fe 35%, #e0f2fe 70%, #fef3c7 100%);
+    min-height: 100vh;
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+
+  /* CONFETTI */
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 9999;
+    border-radius: 2px;
+  }
+
+  /* NAVBAR */
+  .navbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--glass-border);
+    padding: 0 2rem;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--lavender-dark), var(--pink-dark));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .logo span { font-size: 0.6rem; display: block; color: var(--text-light); font-family: Inter; font-weight: 400; letter-spacing: 2px; -webkit-text-fill-color: var(--text-light); margin-top: -4px; }
+  .nav-links { display: flex; gap: 2rem; align-items: center; }
+  .nav-links a { text-decoration: none; color: var(--text-mid); font-size: 0.88rem; font-weight: 500; cursor: pointer; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--lavender-dark); }
+  .nav-btn { background: linear-gradient(135deg, var(--lavender-dark), var(--pink-dark)); color: white; border: none; padding: 0.5rem 1.25rem; border-radius: 50px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+  .nav-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(124,58,237,0.35); }
+
+  /* MAIN SCROLL AREA */
+  .main { padding-top: 64px; }
+
+  /* VIEWS */
+  .view { display: none; min-height: calc(100vh - 64px); }
+  .view.active { display: block; }
+
+  /* ======================== HERO ======================== */
+  .hero {
+    position: relative;
+    min-height: 92vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+    padding: 4rem 2rem 6rem;
+  }
+  .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.5; animation: float 6s ease-in-out infinite; }
+  .orb1 { width: 500px; height: 500px; background: radial-gradient(circle, #c4b5fd, #a78bfa); top: -10%; left: -10%; animation-delay: 0s; }
+  .orb2 { width: 400px; height: 400px; background: radial-gradient(circle, #f9a8d4, #fce7f3); top: 20%; right: -8%; animation-delay: 2s; }
+  .orb3 { width: 300px; height: 300px; background: radial-gradient(circle, #fbbf24, #fde68a); bottom: 5%; left: 30%; animation-delay: 4s; }
+
+  @keyframes float { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-30px) scale(1.05)} }
+
+  .hero-content { position: relative; z-index: 2; max-width: 750px; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--glass); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); padding: 6px 16px; border-radius: 50px; font-size: 0.78rem; font-weight: 600; color: var(--lavender-dark); margin-bottom: 1.5rem; letter-spacing: 0.5px; }
+  .hero-badge .dot { width: 7px; height: 7px; background: var(--gold); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.5);opacity:0.7} }
+  .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.5rem, 6vw, 4.2rem); font-weight: 700; line-height: 1.15; color: var(--text-dark); margin-bottom: 1.25rem; }
+  .hero h1 em { font-style: normal; background: linear-gradient(135deg, var(--lavender-dark), var(--pink-dark), var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .hero p { font-size: 1.12rem; color: var(--text-mid); line-height: 1.75; max-width: 560px; margin: 0 auto 2.5rem; }
+  .hero-cta { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .btn-primary { background: linear-gradient(135deg, var(--lavender-dark), var(--pink-dark)); color: white; border: none; padding: 0.85rem 2rem; border-radius: 50px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s; box-shadow: 0 6px 24px rgba(124,58,237,0.3); }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(124,58,237,0.45); }
+  .btn-secondary { background: var(--glass); backdrop-filter: blur(10px); color: var(--lavender-dark); border: 1.5px solid var(--lavender); padding: 0.85rem 2rem; border-radius: 50px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+  .btn-secondary:hover { background: var(--lavender-light); transform: translateY(-2px); }
+
+  /* STATS STRIP */
+  .stats-strip { background: var(--glass); backdrop-filter: blur(20px); border-top: 1px solid var(--glass-border); border-bottom: 1px solid var(--glass-border); padding: 1.5rem 2rem; }
+  .stats-inner { max-width: 900px; margin: 0 auto; display: flex; justify-content: space-around; flex-wrap: wrap; gap: 1rem; }
+  .stat-item { text-align: center; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 700; background: linear-gradient(135deg, var(--lavender-dark), var(--pink-dark)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .stat-label { font-size: 0.78rem; color: var(--text-light); font-weight: 500; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* SECTIONS */
+  .section { padding: 5rem 2rem; max-width: 1100px; margin: 0 auto; }
+  .section-tag { display: inline-block; background: var(--lavender-light); color: var(--lavender-dark); font-size: 0.75rem; font-weight: 700; padding: 4px 14px; border-radius: 50px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 0.75rem; }
+  .section h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 700; color: var(--text-dark); margin-bottom: 0.75rem; }
+  .section p.sub { color: var(--text-mid); font-size: 1.05rem; line-height: 1.7; max-width: 560px; }
+
+  /* EVENT CARDS */
+  .event-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; margin-top: 2.5rem; }
+  .event-card { background: var(--glass); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); border-radius: 20px; padding: 1.5rem 1rem; text-align: center; cursor: pointer; transition: all 0.3s; }
+  .event-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(124,58,237,0.18); border-color: var(--lavender); background: var(--white); }
+  .event-icon { font-size: 2.5rem; display: block; margin-bottom: 0.5rem; }
+  .event-label { font-size: 0.88rem; font-weight: 600; color: var(--text-dark); }
+  .event-sub { font-size: 0.74rem; color: var(--text-light); margin-top: 2px; }
+
+  /* HOW IT WORKS */
+  .how-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.5rem; margin-top: 2.5rem; }
+  .how-card { background: var(--white); border: 1px solid var(--glass-border); border-radius: 20px; padding: 2rem 1.5rem; position: relative; overflow: hidden; transition: all 0.3s; }
+  .how-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(135deg, var(--lavender-dark), var(--pink-dark)); }
+  .how-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(124,58,237,0.12); }
+  .how-num { width: 36px; height: 36px; background: var(--lavender-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; color: var(--lavender-dark); margin-bottom: 1rem; }
+  .how-title { font-size: 1rem; font-weight: 700; color: var(--text-dark); margin-bottom: 0.5rem; }
+  .how-desc { font-size: 0.85rem; color: var(--text-light); line-height: 1.6; }
+
+  /* AI PLANNER DEMO */
+  .ai-section { background: linear-gradient(135deg, var(--lavender-dark) 0%, #9333ea 40%, var(--pink-dark) 100%); border-radius: 28px; padding: 3rem 2rem; color: white; position: relative; overflow: hidden; }
+  .ai-section::before { content: '✨'; position: absolute; font-size: 8rem; top: -20px; right: -10px; opacity: 0.12; }
+  .ai-demo-box { background: rgba(255,255,255,0.12); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.25); border-radius: 16px; padding: 1.5rem; margin-top: 1.5rem; }
+  .ai-chip { display: inline-block; background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 50px; font-size: 0.75rem; margin: 3px; cursor: pointer; transition: background 0.2s; border: 1px solid rgba(255,255,255,0.3); }
+  .ai-chip:hover, .ai-chip.active { background: rgba(255,255,255,0.35); }
+  .ai-input-row { display: flex; gap: 0.75rem; margin-top: 1rem; }
+  .ai-input { flex: 1; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 50px; padding: 0.7rem 1.2rem; color: white; font-size: 0.9rem; outline: none; font-family: Inter; }
+  .ai-input::placeholder { color: rgba(255,255,255,0.6); }
+  .ai-btn { background: var(--gold); color: var(--text-dark); border: none; padding: 0.7rem 1.4rem; border-radius: 50px; font-weight: 700; font-size: 0.88rem; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+  .ai-btn:hover { background: #f59e0b; transform: scale(1.03); }
+  .ai-result { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; padding: 1.2rem; margin-top: 1rem; min-height: 100px; display: none; }
+  .ai-result.show { display: block; }
+  .ai-result-item { display: flex; align-items: flex-start; gap: 0.6rem; margin-bottom: 0.6rem; font-size: 0.88rem; line-height: 1.5; }
+  .ai-dot { width: 8px; height: 8px; background: var(--gold); border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+
+  /* VENDORS */
+  .vendor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; margin-top: 2rem; }
+  .vendor-card { background: var(--white); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1.25rem; text-align: center; cursor: pointer; transition: all 0.3s; }
+  .vendor-card:hover { transform: translateY(-4px); box-shadow: 0 10px 28px rgba(124,58,237,0.15); }
+  .vendor-icon { font-size: 2rem; margin-bottom: 0.5rem; display: block; }
+  .vendor-name { font-weight: 600; font-size: 0.9rem; color: var(--text-dark); }
+  .vendor-count { font-size: 0.75rem; color: var(--text-light); margin-top: 2px; }
+  .vendor-badge { background: var(--gold-light); color: #92400e; font-size: 0.65rem; font-weight: 700; padding: 2px 8px; border-radius: 50px; display: inline-block; margin-top: 4px; }
+
+  /* TESTIMONIALS */
+  .testi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; margin-top: 2rem; }
+  .testi-card { background: var(--white); border: 1px solid var(--glass-border); border-radius: 20px; padding: 1.75rem; position: relative; overflow: hidden; }
+  .testi-card::after { content: '"'; position: absolute; right: 1.5rem; top: 0.5rem; font-size: 5rem; color: var(--lavender-light); font-family: 'Playfair Display', serif; line-height: 1; }
+  .testi-stars { color: var(--gold); font-size: 0.9rem; margin-bottom: 0.75rem; letter-spacing: 2px; }
+  .testi-text { font-size: 0.92rem; color: var(--text-mid); line-height: 1.7; margin-bottom: 1rem; font-style: italic; }
+  .testi-author { display: flex; align-items: center; gap: 0.75rem; }
+  .testi-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--lavender), var(--pink)); display: flex; align-items: center; justify-content: center; font-weight: 700; color: white; font-size: 0.9rem; }
+  .testi-name { font-weight: 600; font-size: 0.88rem; color: var(--text-dark); }
+  .testi-loc { font-size: 0.75rem; color: var(--text-light); }
+
+  /* ======================== DASHBOARD ======================== */
+  .dashboard { padding: 2rem; max-width: 1100px; margin: 0 auto; }
+  .dash-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+  .dash-greeting { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: var(--text-dark); }
+  .dash-greeting span { background: linear-gradient(135deg, var(--lavender-dark), var(--pink-dark)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .dash-sub { color: var(--text-light); font-size: 0.9rem; margin-top: 4px; }
+  .dash-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+  .dash-stat { background: var(--white); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1.25rem; transition: all 0.3s; cursor: default; }
+  .dash-stat:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(124,58,237,0.12); }
+  .dash-stat-label { font-size: 0.75rem; color: var(--text-light); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .dash-stat-num { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; margin: 4px 0; }
+  .dash-stat-change { font-size: 0.75rem; }
+  .dash-stat-change.up { color: #10b981; }
+  .dash-stat-change.warm { color: var(--lavender-dark); }
+  .dash-stat-change.gold { color: #d97706; }
+
+  .dash-two { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+  @media(max-width:700px){ .dash-two { grid-template-columns: 1fr; } }
+
+  .panel { background: var(--white); border: 1px solid var(--glass-border); border-radius: 20px; padding: 1.5rem; }
+  .panel h3 { font-size: 1rem; font-weight: 700; color: var(--text-dark); margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem; }
+
+  /* celebration list */
+  .cele-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0; border-bottom: 1px solid #f3f0ff; cursor: pointer; transition: background 0.2s; border-radius: 8px; padding-left: 4px; }
+  .cele-item:last-child { border-bottom: none; }
+  .cele-item:hover { background: var(--lavender-light); padding-left: 8px; }
+  .cele-emoji { font-size: 1.5rem; width: 40px; height: 40px; background: var(--lavender-light); border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .cele-info { flex: 1; }
+  .cele-name { font-weight: 600; font-size: 0.88rem; color: var(--text-dark); }
+  .cele-date { font-size: 0.75rem; color: var(--text-light); }
+  .cele-status { font-size: 0.7rem; padding: 3px 10px; border-radius: 50px; font-weight: 600; }
+  .cele-status.active { background: #d1fae5; color: #065f46; }
+  .cele-status.pending { background: var(--lavender-light); color: var(--lavender-dark); }
+  .cele-status.done { background: var(--gold-light); color: #92400e; }
+
+  /* budget bar */
+  .budget-item { margin-bottom: 1rem; }
+  .budget-row { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 4px; }
+  .budget-label { color: var(--text-mid); font-weight: 500; }
+  .budget-amount { color: var(--text-dark); font-weight: 600; }
+  .budget-bar { height: 7px; background: var(--lavender-light); border-radius: 50px; overflow: hidden; }
+  .budget-fill { height: 100%; border-radius: 50px; background: linear-gradient(90deg, var(--lavender-dark), var(--pink-dark)); }
+
+  /* quick actions */
+  .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; margin-bottom: 2rem; }
+  @media(max-width:600px){ .quick-grid { grid-template-columns: repeat(2, 1fr); } }
+  .quick-btn { background: var(--white); border: 1.5px solid var(--glass-border); border-radius: 16px; padding: 1rem 0.75rem; text-align: center; cursor: pointer; transition: all 0.3s; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .quick-btn:hover { border-color: var(--lavender); background: var(--lavender-light); transform: translateY(-2px); }
+  .quick-icon { font-size: 1.6rem; }
+  .quick-label { font-size: 0.75rem; font-weight: 600; color: var(--text-mid); }
+
+  /* ======================== CREATE CELEBRATION ======================== */
+  .create-wrap { max-width: 720px; margin: 2rem auto; padding: 0 1.5rem 4rem; }
+  .create-header { text-align: center; margin-bottom: 2.5rem; }
+  .create-form { background: var(--white); border: 1px solid var(--glass-border); border-radius: 24px; padding: 2.5rem; }
+  .form-group { margin-bottom: 1.5rem; }
+  .form-label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-dark); margin-bottom: 0.5rem; }
+  .form-label span { color: var(--lavender-dark); }
+  .form-input, .form-select, .form-textarea { width: 100%; background: var(--soft-gray); border: 1.5px solid var(--lavender-light); border-radius: 12px; padding: 0.8rem 1rem; font-family: Inter; font-size: 0.92rem; color: var(--text-dark); outline: none; transition: border 0.2s; }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--lavender); background: var(--white); }
+  .form-textarea { resize: vertical; min-height: 100px; }
+  .form-select { appearance: none; cursor: pointer; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media(max-width:500px){ .form-row { grid-template-columns: 1fr; } }
+
+  /* event type picker */
+  .event-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+  .event-pick { border: 2px solid var(--lavender-light); border-radius: 14px; padding: 0.85rem 0.5rem; text-align: center; cursor: pointer; transition: all 0.2s; background: var(--soft-gray); }
+  .event-pick:hover, .event-pick.sel { border-color: var(--lavender-dark); background: var(--lavender-light); }
+  .event-pick .ep-icon { font-size: 1.5rem; display: block; }
+  .event-pick .ep-label { font-size: 0.75rem; font-weight: 600; color: var(--text-mid); margin-top: 4px; }
+
+  /* budget slider */
+  .budget-display { background: linear-gradient(135deg, var(--lavender-dark), var(--pink-dark)); color: white; border-radius: 12px; padding: 0.75rem 1.25rem; display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+  .budget-val { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; }
+  input[type=range].b-slider { width: 100%; accent-color: var(--lavender-dark); cursor: pointer; }
+
+  /* progress steps */
+  .form-steps { display: flex; align-items: center; justify-content: center; gap: 0; margin-bottom: 2rem; }
+  .step-dot { width: 32px; height: 32px; border-radius: 50%; background: var(--lavender-light); border: 2px solid var(--lavender); color: var(--lavender-dark); font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.3s; }
+  .step-dot.done { background: var(--lavender-dark); border-color: var(--lavender-dark); color: white; }
+  .step-line { flex: 1; height: 2px; background: var(--lavender-light); max-width: 80px; }
+  .step-line.done { background: var(--lavender-dark); }
+
+  /* ======================== AI PLANNER PAGE ======================== */
+  .ai-wrap { max-width: 800px; margin: 2rem auto; padding: 0 1.5rem 4rem; }
+  .ai-page-box { background: linear-gradient(135deg, #4c1d95, #7c3aed, #be185d); border-radius: 24px; padding: 2.5rem; color: white; margin-bottom: 2rem; }
+  .ai-page-title { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .ai-page-sub { opacity: 0.85; font-size: 0.95rem; margin-bottom: 1.5rem; }
+  .ai-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  @media(max-width:500px){ .ai-form-row { grid-template-columns: 1fr; } }
+  .ai-field label { font-size: 0.8rem; font-weight: 600; opacity: 0.85; display: block; margin-bottom: 4px; }
+  .ai-field input, .ai-field select { width: 100%; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 10px; padding: 0.65rem 1rem; color: white; font-family: Inter; font-size: 0.9rem; outline: none; }
+  .ai-field input::placeholder { color: rgba(255,255,255,0.5); }
+  .ai-generate-btn { background: var(--gold); color: #1a1035; border: none; padding: 0.85rem 2rem; border-radius: 50px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: all 0.2s; width: 100%; margin-top: 0.5rem; }
+  .ai-generate-btn:hover { background: #f59e0b; transform: scale(1.02); }
+
+  .ai-result-panel { background: var(--white); border: 1px solid var(--glass-border); border-radius: 20px; padding: 2rem; }
+  .ai-result-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .ai-tab { background: var(--lavender-light); color: var(--lavender-dark); border: none; padding: 6px 16px; border-radius: 50px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .ai-tab.active, .ai-tab:hover { background: var(--lavender-dark); color: white; }
+
+  .ai-card { background: var(--soft-gray); border-radius: 14px; padding: 1.25rem; margin-bottom: 0.75rem; border-left: 4px solid var(--lavender-dark); }
+  .ai-card-head { font-weight: 700; color: var(--text-dark); font-size: 0.95rem; margin-bottom: 0.25rem; }
+  .ai-card-body { font-size: 0.85rem; color: var(--text-mid); line-height: 1.6; }
+  .ai-card.pink { border-left-color: var(--pink-dark); }
+  .ai-card.gold { border-left-color: var(--gold); }
+
+  /* ======================== TRACKING ======================== */
+  .track-wrap { max-width: 760px; margin: 2rem auto; padding: 0 1.5rem 4rem; }
+  .track-header { background: linear-gradient(135deg, var(--lavender-dark), var(--pink-dark)); border-radius: 20px; padding: 2rem; color: white; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .track-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; }
+  .track-id { font-size: 0.8rem; opacity: 0.8; margin-top: 4px; }
+  .live-badge { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.4); padding: 4px 12px; border-radius: 50px; font-size: 0.75rem; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .live-dot { width: 8px; height: 8px; background: #4ade80; border-radius: 50%; animation: pulse 1.5s infinite; }
+
+  .timeline { position: relative; padding-left: 2rem; }
+  .timeline::before { content: ''; position: absolute; left: 0.5rem; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, var(--lavender-dark), var(--pink-dark), var(--gold)); }
+  .tl-item { position: relative; padding-bottom: 1.5rem; }
+  .tl-dot { position: absolute; left: -1.6rem; top: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--lavender-dark); border: 3px solid var(--white); box-shadow: 0 0 0 2px var(--lavender); }
+  .tl-dot.done { background: #10b981; box-shadow: 0 0 0 2px #d1fae5; }
+  .tl-dot.current { background: var(--gold); box-shadow: 0 0 0 2px var(--gold-light); animation: pulse 2s infinite; }
+  .tl-card { background: var(--white); border: 1px solid var(--glass-border); border-radius: 14px; padding: 1rem 1.25rem; }
+  .tl-title { font-weight: 700; font-size: 0.9rem; color: var(--text-dark); }
+  .tl-time { font-size: 0.75rem; color: var(--text-light); margin-top: 2px; }
+  .tl-desc { font-size: 0.84rem; color: var(--text-mid); margin-top: 6px; line-height: 1.5; }
+  .tl-photo { width: 100%; border-radius: 10px; margin-top: 0.75rem; height: 120px; background: linear-gradient(135deg, var(--lavender-light), var(--pink-light)); display: flex; align-items: center; justify-content: center; font-size: 0.85rem; color: var(--text-light); }
+
+  /* ======================== MEMORY GALLERY ======================== */
+  .gallery-wrap { max-width: 960px; margin: 2rem auto; padding: 0 1.5rem 4rem; }
+  .gallery-filters { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .gf-btn { background: var(--white); border: 1.5px solid var(--lavender-light); color: var(--text-mid); padding: 6px 16px; border-radius: 50px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .gf-btn.active, .gf-btn:hover { background: var(--lavender-dark); border-color: var(--lavender-dark); color: white; }
+  .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+  .gallery-card { border-radius: 16px; overflow: hidden; cursor: pointer; position: relative; aspect-ratio: 4/3; transition: transform 0.3s; }
+  .gallery-card:hover { transform: scale(1.03); }
+  .gallery-card:hover .gallery-overlay { opacity: 1; }
+  .gallery-bg { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 3rem; }
+  .gallery-overlay { position: absolute; inset: 0; background: rgba(76,29,149,0.75); display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; opacity: 0; transition: opacity 0.3s; }
+  .gallery-overlay-title { font-weight: 700; font-size: 0.9rem; text-align: center; padding: 0 0.5rem; }
+  .gallery-overlay-date { font-size: 0.75rem; opacity: 0.8; margin-top: 4px; }
+  .gallery-type { position: absolute; top: 8px; right: 8px; background: rgba(255,255,255,0.9); border-radius: 50px; padding: 2px 10px; font-size: 0.65rem; font-weight: 700; color: var(--lavender-dark); }
+
+  /* ======================== VENDOR PAGE ======================== */
+  .vendor-wrap { max-width: 1000px; margin: 2rem auto; padding: 0 1.5rem 4rem; }
+  .vendor-search { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+  .vendor-search input { flex: 1; min-width: 200px; background: var(--white); border: 1.5px solid var(--lavender-light); border-radius: 50px; padding: 0.75rem 1.25rem; font-family: Inter; font-size: 0.9rem; outline: none; }
+  .vendor-search input:focus { border-color: var(--lavender-dark); }
+  .vendor-full-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.25rem; }
+  .vendor-full-card { background: var(--white); border: 1px solid var(--glass-border); border-radius: 20px; overflow: hidden; cursor: pointer; transition: all 0.3s; }
+  .vendor-full-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(124,58,237,0.15); }
+  .vendor-card-top { height: 100px; display: flex; align-items: center; justify-content: center; font-size: 3rem; }
+  .vendor-card-body { padding: 1rem 1.25rem; }
+  .vendor-card-name { font-weight: 700; font-size: 0.95rem; color: var(--text-dark); }
+  .vendor-card-type { font-size: 0.75rem; color: var(--text-light); margin-top: 2px; }
+  .vendor-card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 0.75rem; }
+  .vendor-rating { font-size: 0.8rem; color: #d97706; font-weight: 600; }
+  .vendor-price { font-size: 0.8rem; font-weight: 700; color: var(--lavender-dark); }
+  .vendor-book-btn { background: linear-gradient(135deg, var(--lavender-dark), var(--pink-dark)); color: white; border: none; padding: 6px 16px; border-radius: 50px; font-size: 0.78rem; font-weight: 600; cursor: pointer; margin-top: 0.75rem; width: 100%; transition: all 0.2s; }
+  .vendor-book-btn:hover { opacity: 0.9; transform: scale(1.02); }
+
+  /* ======================== FOOTER ======================== */
+  .footer { background: var(--text-dark); color: rgba(255,255,255,0.7); padding: 3rem 2rem 1.5rem; margin-top: 4rem; }
+  .footer-inner { max-width: 1000px; margin: 0 auto; }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 2rem; margin-bottom: 2rem; }
+  @media(max-width:600px){ .footer-grid { grid-template-columns: 1fr 1fr; } }
+  .footer-brand { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; color: white; margin-bottom: 0.75rem; }
+  .footer-desc { font-size: 0.85rem; line-height: 1.7; max-width: 240px; }
+  .footer-col h4 { color: white; font-size: 0.85rem; font-weight: 700; margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; }
+  .footer-col a { display: block; color: rgba(255,255,255,0.6); font-size: 0.83rem; margin-bottom: 0.4rem; cursor: pointer; text-decoration: none; transition: color 0.2s; }
+  .footer-col a:hover { color: var(--lavender); }
+  .footer-bottom { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1.25rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; font-size: 0.78rem; }
+
+  /* NAV ACTIVE */
+  .nav-links a.current { color: var(--lavender-dark); font-weight: 700; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 2rem; right: 2rem; background: var(--text-dark); color: white; padding: 0.85rem 1.5rem; border-radius: 12px; font-size: 0.88rem; font-weight: 500; z-index: 9999; transform: translateY(100px); opacity: 0; transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1); display: flex; align-items: center; gap: 0.5rem; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast-icon { font-size: 1.2rem; }
+
+  .animated-counter { display: inline-block; }
+  .loading-skeleton { background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 8px; height: 16px; }
+  @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+</style>
+</head>
+<body>
+
+<!-- CONFETTI CONTAINER -->
+<div id="confetti-container"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon">✨</span>
+  <span id="toast-msg">Celebration created!</span>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="logo">
+    MomentBridge
+    <span>BRINGING HEARTS TOGETHER</span>
+  </div>
+  <div class="nav-links" id="nav-links">
+    <a onclick="showView('home')" class="current" id="nav-home">Home</a>
+    <a onclick="showView('dashboard')" id="nav-dashboard">Dashboard</a>
+    <a onclick="showView('create')" id="nav-create">Create</a>
+    <a onclick="showView('ai')" id="nav-ai">AI Planner</a>
+    <a onclick="showView('vendors')" id="nav-vendors">Vendors</a>
+    <a onclick="showView('gallery')" id="nav-gallery">Memories</a>
+  </div>
+  <button class="nav-btn" onclick="showView('create'); launchConfetti();">Plan a Surprise 🎉</button>
+</nav>
+
+<div class="main">
+
+<!-- ======================== HOME VIEW ======================== -->
+<div class="view active" id="view-home">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+    <div class="hero-content">
+      <div class="hero-badge"><span class="dot"></span> AI-Powered Celebration Platform</div>
+      <h1>Celebrate Every <em>Precious Moment</em> Beyond Distance</h1>
+      <p>MomentBridge connects you with local vendors, AI planning, and real-time tracking — to make your loved ones feel truly special, no matter where you are.</p>
+      <div class="hero-cta">
+        <button class="btn-primary" onclick="showView('create'); launchConfetti();">Plan a Surprise 🎊</button>
+        <button class="btn-secondary" onclick="showView('ai')">Try AI Planner ✨</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-strip">
+    <div class="stats-inner">
+      <div class="stat-item"><div class="stat-num" id="cnt1">0</div><div class="stat-label">Celebrations Planned</div></div>
+      <div class="stat-item"><div class="stat-num" id="cnt2">0</div><div class="stat-label">Cities Covered</div></div>
+      <div class="stat-item"><div class="stat-num" id="cnt3">0</div><div class="stat-label">Verified Vendors</div></div>
+      <div class="stat-item"><div class="stat-num" id="cnt4">0</div><div class="stat-label">Happy Memories</div></div>
+    </div>
+  </div>
+
+  <!-- EVENT TYPES -->
+  <div style="background: linear-gradient(180deg, white 0%, #faf8ff 100%);">
+  <div class="section">
+    <div class="section-tag">🎉 Event Types</div>
+    <h2>Every Occasion, Perfectly Planned</h2>
+    <p class="sub">From intimate surprises to grand celebrations — we handle every special moment with care.</p>
+    <div class="event-grid">
+      <div class="event-card" onclick="showView('create')"><span class="event-icon">🎂</span><div class="event-label">Birthday</div><div class="event-sub">Make it unforgettable</div></div>
+      <div class="event-card" onclick="showView('create')"><span class="event-icon">💑</span><div class="event-label">Anniversary</div><div class="event-sub">Love rekindled</div></div>
+      <div class="event-card" onclick="showView('create')"><span class="event-icon">💍</span><div class="event-label">Proposal</div><div class="event-sub">The perfect yes</div></div>
+      <div class="event-card" onclick="showView('create')"><span class="event-icon">🎓</span><div class="event-label">Graduation</div><div class="event-sub">Celebrate success</div></div>
+      <div class="event-card" onclick="showView('create')"><span class="event-icon">🎆</span><div class="event-label">Festival</div><div class="event-sub">Season's joy</div></div>
+      <div class="event-card" onclick="showView('create')"><span class="event-icon">🤝</span><div class="event-label">Friendship</div><div class="event-sub">Bonds forever</div></div>
+    </div>
+  </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div style="background: var(--soft-gray);">
+  <div class="section">
+    <div class="section-tag">⚡ How It Works</div>
+    <h2>Simple Steps, Magical Results</h2>
+    <p class="sub">Plan a complete surprise celebration in minutes with our AI-powered platform.</p>
+    <div class="how-grid">
+      <div class="how-card"><div class="how-num">1</div><div class="how-title">Tell Us the Story</div><div class="how-desc">Share details about your loved one — their interests, your budget, and the occasion.</div></div>
+      <div class="how-card"><div class="how-num">2</div><div class="how-title">AI Plans Everything</div><div class="how-desc">Our AI crafts a personalised celebration plan with vendor picks, themes, and timeline.</div></div>
+      <div class="how-card"><div class="how-num">3</div><div class="how-title">Vendors Get to Work</div><div class="how-desc">Local verified vendors accept the booking and start creating the magic.</div></div>
+      <div class="how-card"><div class="how-num">4</div><div class="how-title">Track in Real-Time</div><div class="how-desc">Follow every step live — from setup to the moment your loved one's face lights up.</div></div>
+    </div>
+  </div>
+  </div>
+
+  <!-- AI PLANNER DEMO -->
+  <div style="padding: 5rem 2rem; background: white;">
+  <div style="max-width: 760px; margin: 0 auto;">
+    <div class="ai-section">
+      <div class="section-tag" style="background: rgba(255,255,255,0.2); color: white;">✨ Live AI Demo</div>
+      <h2 style="font-family: Playfair Display, serif; font-size: 2rem; color: white; margin: 0.5rem 0;">Meet Your AI Celebration Planner</h2>
+      <p style="color: rgba(255,255,255,0.85); line-height: 1.6; margin-bottom: 1rem;">Tell us about your loved one and budget — get an instant, personalised celebration plan.</p>
+      <div class="ai-demo-box">
+        <div style="font-size: 0.78rem; font-weight: 700; opacity: 0.75; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;">Quick Prompts:</div>
+        <div>
+          <span class="ai-chip" onclick="fillDemo(this, 'Music lover, purple theme, ₹3000 budget, birthday')">🎵 Music lover birthday</span>
+          <span class="ai-chip" onclick="fillDemo(this, 'Romantic anniversary, beach theme, ₹8000 budget')">💑 Anniversary dinner</span>
+          <span class="ai-chip" onclick="fillDemo(this, 'Graduation party, friend loves books, ₹5000 budget')">🎓 Graduation surprise</span>
+          <span class="ai-chip" onclick="fillDemo(this, 'Childhood best friend, nostalgic theme, ₹2000 budget')">🤝 Friendship day</span>
+        </div>
+        <div class="ai-input-row">
+          <input class="ai-input" id="demo-input" placeholder="Describe your loved one & occasion..." />
+          <button class="ai-btn" onclick="runAIDemo()">✨ Generate Plan</button>
+        </div>
+        <div class="ai-result" id="demo-result"></div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <!-- VENDORS PREVIEW -->
+  <div style="background: var(--soft-gray);">
+  <div class="section">
+    <div class="section-tag">🛍️ Vendor Marketplace</div>
+    <h2>Trusted Local Vendors Near You</h2>
+    <p class="sub">Handpicked, verified vendors ready to bring your celebration to life.</p>
+    <div class="vendor-grid">
+      <div class="vendor-card" onclick="showView('vendors')"><span class="vendor-icon">🎂</span><div class="vendor-name">Cake Artisans</div><div class="vendor-count">142 vendors</div><div class="vendor-badge">⭐ 4.9 avg</div></div>
+      <div class="vendor-card" onclick="showView('vendors')"><span class="vendor-icon">🎊</span><div class="vendor-name">Decorators</div><div class="vendor-count">98 vendors</div><div class="vendor-badge">⭐ 4.8 avg</div></div>
+      <div class="vendor-card" onclick="showView('vendors')"><span class="vendor-icon">📸</span><div class="vendor-name">Photographers</div><div class="vendor-count">76 vendors</div><div class="vendor-badge">⭐ 4.9 avg</div></div>
+      <div class="vendor-card" onclick="showView('vendors')"><span class="vendor-icon">🎵</span><div class="vendor-name">Musicians</div><div class="vendor-count">54 vendors</div><div class="vendor-badge">⭐ 4.7 avg</div></div>
+      <div class="vendor-card" onclick="showView('vendors')"><span class="vendor-icon">🎁</span><div class="vendor-name">Gift Stores</div><div class="vendor-count">203 vendors</div><div class="vendor-badge">⭐ 4.8 avg</div></div>
+      <div class="vendor-card" onclick="showView('vendors')"><span class="vendor-icon">🎭</span><div class="vendor-name">Entertainers</div><div class="vendor-count">37 vendors</div><div class="vendor-badge">⭐ 4.9 avg</div></div>
+    </div>
+  </div>
+  </div>
+
+  <!-- TESTIMONIALS -->
+  <div style="background: white;">
+  <div class="section">
+    <div class="section-tag">💌 Stories</div>
+    <h2>Hearts Touched Across India</h2>
+    <div class="testi-grid">
+      <div class="testi-card"><div class="testi-stars">★★★★★</div><div class="testi-text">"I was 1,200km away when my mom's 60th birthday happened. MomentBridge organised everything — the cake, flowers, photographer — and sent me live updates. I cried seeing her smile."</div><div class="testi-author"><div class="testi-avatar">PR</div><div><div class="testi-name">Priya Rajan</div><div class="testi-loc">Mumbai → Coimbatore</div></div></div></div>
+      <div class="testi-card"><div class="testi-stars">★★★★★</div><div class="testi-text">"The AI planner suggested a sunset boat proposal with live music I never would have thought of. She said yes! The memories gallery captured every single moment beautifully."</div><div class="testi-author"><div class="testi-avatar">AK</div><div><div class="testi-name">Arjun Kapoor</div><div class="testi-loc">Delhi → Goa</div></div></div></div>
+      <div class="testi-card"><div class="testi-stars">★★★★★</div><div class="testi-text">"Five friends, five cities — we all chipped in for our best friend's graduation surprise. The platform handled the split payments and coordination flawlessly. Absolutely magical."</div><div class="testi-author"><div class="testi-avatar">SM</div><div><div class="testi-name">Sneha Mehta</div><div class="testi-loc">Bengaluru</div></div></div></div>
+    </div>
+  </div>
+  </div>
+
+  <!-- CTA BAND -->
+  <div style="background: linear-gradient(135deg, var(--lavender-dark), #9333ea, var(--pink-dark)); padding: 5rem 2rem; text-align: center; color: white;">
+    <h2 style="font-family: Playfair Display, serif; font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 700; margin-bottom: 1rem;">Ready to Create a Memory?</h2>
+    <p style="opacity: 0.9; font-size: 1.05rem; margin-bottom: 2rem; max-width: 500px; margin-left: auto; margin-right: auto;">Start planning your surprise today. It takes just 5 minutes — and creates memories that last a lifetime.</p>
+    <button class="btn-primary" style="font-size: 1.1rem; padding: 1rem 2.5rem;" onclick="showView('create'); launchConfetti();">Start Planning Free 🎊</button>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">MomentBridge</div>
+          <div class="footer-desc">Bringing hearts together beyond distance. AI-powered remote celebration platform connecting you with local vendors, planners, and loved ones.</div>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <a onclick="showView('home')">Home</a>
+          <a onclick="showView('dashboard')">Dashboard</a>
+          <a onclick="showView('create')">Create Celebration</a>
+          <a onclick="showView('vendors')">Vendors</a>
+        </div>
+        <div class="footer-col">
+          <h4>Features</h4>
+          <a onclick="showView('ai')">AI Planner</a>
+          <a onclick="showView('track')">Live Tracking</a>
+          <a onclick="showView('gallery')">Memory Gallery</a>
+          <a>Video Rooms</a>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <a>About Us</a>
+          <a>Blog</a>
+          <a>Careers</a>
+          <a>Contact</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 MomentBridge. All rights reserved.</span>
+        <span style="color: var(--lavender);">Made with 💜 for every celebration</span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ======================== DASHBOARD VIEW ======================== -->
+<div class="view" id="view-dashboard">
+<div class="dashboard">
+  <div class="dash-header">
+    <div>
+      <div class="dash-greeting">Good evening, <span>Sneha</span> 👋</div>
+      <div class="dash-sub">You have 2 upcoming celebrations this week</div>
+    </div>
+    <button class="btn-primary" onclick="showView('create')">+ New Celebration</button>
+  </div>
+
+  <div class="dash-stats">
+    <div class="dash-stat"><div class="dash-stat-label">Total Celebrations</div><div class="dash-stat-num" style="background: linear-gradient(135deg, var(--lavender-dark), var(--pink-dark)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">14</div><div class="dash-stat-change warm">+2 this month</div></div>
+    <div class="dash-stat"><div class="dash-stat-label">Total Spent</div><div class="dash-stat-num" style="background: linear-gradient(135deg, #d97706, var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">₹41K</div><div class="dash-stat-change gold">Avg ₹2,930 each</div></div>
+    <div class="dash-stat"><div class="dash-stat-label">Memories Saved</div><div class="dash-stat-num" style="background: linear-gradient(135deg, #10b981, #059669); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">287</div><div class="dash-stat-change up">+34 this month</div></div>
+    <div class="dash-stat"><div class="dash-stat-label">Happiness Score</div><div class="dash-stat-num" style="background: linear-gradient(135deg, var(--pink-dark), #e11d48); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">9.8</div><div class="dash-stat-change up">⭐ Top rated planner</div></div>
+  </div>
+
+  <div class="quick-grid">
+    <div class="quick-btn" onclick="showView('create')"><span class="quick-icon">🎊</span><span class="quick-label">New Celebration</span></div>
+    <div class="quick-btn" onclick="showView('ai')"><span class="quick-icon">🤖</span><span class="quick-label">AI Planner</span></div>
+    <div class="quick-btn" onclick="showView('track')"><span class="quick-icon">📍</span><span class="quick-label">Track Event</span></div>
+    <div class="quick-btn" onclick="showView('gallery')"><span class="quick-icon">📸</span><span class="quick-label">Memories</span></div>
+  </div>
+
+  <div class="dash-two">
+    <div class="panel">
+      <h3>🎉 Upcoming Celebrations</h3>
+      <div class="cele-item" onclick="showView('track')">
+        <div class="cele-emoji">🎂</div>
+        <div class="cele-info"><div class="cele-name">Mom's Birthday — Coimbatore</div><div class="cele-date">Tomorrow, Jun 15 · ₹3,500</div></div>
+        <div class="cele-status active">Active</div>
+      </div>
+      <div class="cele-item" onclick="showView('track')">
+        <div class="cele-emoji">💑</div>
+        <div class="cele-info"><div class="cele-name">Rohan & Priya's Anniversary</div><div class="cele-date">Jun 18 · ₹6,200</div></div>
+        <div class="cele-status pending">Pending</div>
+      </div>
+      <div class="cele-item" onclick="showView('track')">
+        <div class="cele-emoji">🎓</div>
+        <div class="cele-info"><div class="cele-name">Aarav's Graduation Party</div><div class="cele-date">Jun 22 · ₹4,800</div></div>
+        <div class="cele-status pending">Pending</div>
+      </div>
+      <div class="cele-item">
+        <div class="cele-emoji">💍</div>
+        <div class="cele-info"><div class="cele-name">Neha's Proposal Setup</div><div class="cele-date">Jun 28 · ₹12,000</div></div>
+        <div class="cele-status done">Confirmed</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>💰 Budget Overview</h3>
+      <div class="budget-item"><div class="budget-row"><span class="budget-label">Cakes & Sweets</span><span class="budget-amount">₹8,200</span></div><div class="budget-bar"><div class="budget-fill" style="width:65%"></div></div></div>
+      <div class="budget-item"><div class="budget-row"><span class="budget-label">Decorations</span><span class="budget-amount">₹11,400</span></div><div class="budget-bar"><div class="budget-fill" style="width:82%"></div></div></div>
+      <div class="budget-item"><div class="budget-row"><span class="budget-label">Photography</span><span class="budget-amount">₹9,600</span></div><div class="budget-bar"><div class="budget-fill" style="width:72%"></div></div></div>
+      <div class="budget-item"><div class="budget-row"><span class="budget-label">Gifts & Flowers</span><span class="budget-amount">₹6,100</span></div><div class="budget-bar"><div class="budget-fill" style="width:45%"></div></div></div>
+      <div class="budget-item"><div class="budget-row"><span class="budget-label">Entertainers</span><span class="budget-amount">₹5,700</span></div><div class="budget-bar"><div class="budget-fill" style="width:38%"></div></div></div>
+      <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--lavender-light); display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 0.85rem; color: var(--text-light);">Total Spent</span>
+        <span style="font-size: 1.2rem; font-weight: 700; color: var(--lavender-dark);">₹41,000</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Recommendation Panel -->
+  <div class="panel" style="background: linear-gradient(135deg, #faf8ff, var(--pink-light)); border-color: var(--lavender);">
+    <h3>🤖 AI Recommendations for You</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.75rem; margin-top: 0.5rem;">
+      <div style="background: white; border-radius: 12px; padding: 1rem; border-left: 4px solid var(--lavender-dark);"><div style="font-weight: 700; font-size: 0.88rem; color: var(--text-dark);">💡 Advance Booking Tip</div><div style="font-size: 0.8rem; color: var(--text-light); margin-top: 4px; line-height: 1.5;">Book photographers 10 days early for Jun 22 graduation — peak season demand detected.</div></div>
+      <div style="background: white; border-radius: 12px; padding: 1rem; border-left: 4px solid var(--pink-dark);"><div style="font-weight: 700; font-size: 0.88rem; color: var(--text-dark);">🎁 Gift Idea — Mom</div><div style="font-size: 0.8rem; color: var(--text-light); margin-top: 4px; line-height: 1.5;">Based on previous preferences, a personalised photo book with a jasmine bouquet would be perfect.</div></div>
+      <div style="background: white; border-radius: 12px; padding: 1rem; border-left: 4px solid var(--gold);"><div style="font-weight: 700; font-size: 0.88rem; color: var(--text-dark);">💰 Budget Optimisation</div><div style="font-size: 0.8rem; color: var(--text-light); margin-top: 4px; line-height: 1.5;">Combining cake + decoration orders saves ₹400. Vendor "Sweet Moments" offers a bundle deal.</div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ======================== CREATE CELEBRATION VIEW ======================== -->
+<div class="view" id="view-create">
+<div class="create-wrap">
+  <div class="create-header">
+    <div class="section-tag">🎊 New Celebration</div>
+    <h2 style="font-family: Playfair Display, serif; font-size: 2rem; color: var(--text-dark); margin-top: 0.5rem;">Plan the Perfect Surprise</h2>
+    <p style="color: var(--text-light); margin-top: 0.5rem;">Fill in the details and let our AI handle the rest</p>
+  </div>
+
+  <div class="form-steps">
+    <div class="step-dot done" id="s1">1</div>
+    <div class="step-line done"></div>
+    <div class="step-dot done" id="s2">2</div>
+    <div class="step-line"></div>
+    <div class="step-dot" id="s3">3</div>
+    <div class="step-line"></div>
+    <div class="step-dot" id="s4">4</div>
+  </div>
+
+  <div class="create-form">
+    <div class="form-group">
+      <div class="form-label">Event Type <span>*</span></div>
+      <div class="event-picker" id="event-picker">
+        <div class="event-pick sel" onclick="pickEvent(this)"><span class="ep-icon">🎂</span><div class="ep-label">Birthday</div></div>
+        <div class="event-pick" onclick="pickEvent(this)"><span class="ep-icon">💑</span><div class="ep-label">Anniversary</div></div>
+        <div class="event-pick" onclick="pickEvent(this)"><span class="ep-icon">💍</span><div class="ep-label">Proposal</div></div>
+        <div class="event-pick" onclick="pickEvent(this)"><span class="ep-icon">🎓</span><div class="ep-label">Graduation</div></div>
+        <div class="event-pick" onclick="pickEvent(this)"><span class="ep-icon">🎆</span><div class="ep-label">Festival</div></div>
+        <div class="event-pick" onclick="pickEvent(this)"><span class="ep-icon">🤝</span><div class="ep-label">Friendship</div></div>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group" style="margin:0">
+        <label class="form-label">Receiver's Name <span>*</span></label>
+        <input class="form-input" placeholder="e.g. Priya Sharma" id="rcvr-name" />
+      </div>
+      <div class="form-group" style="margin:0">
+        <label class="form-label">Their City / Location <span>*</span></label>
+        <input class="form-input" placeholder="e.g. Mumbai, Maharashtra" />
+      </div>
+    </div>
+
+    <div class="form-row" style="margin-top:1.5rem">
+      <div class="form-group" style="margin:0">
+        <label class="form-label">Celebration Date <span>*</span></label>
+        <input class="form-input" type="date" />
+      </div>
+      <div class="form-group" style="margin:0">
+        <label class="form-label">Preferred Time</label>
+        <input class="form-input" type="time" value="18:00" />
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-top:1.5rem">
+      <label class="form-label">Your Budget</label>
+      <div class="budget-display">
+        <span>Budget:</span>
+        <span class="budget-val" id="budget-val">₹3,000</span>
+        <span style="font-size: 0.8rem; opacity: 0.8;">Adjust below</span>
+      </div>
+      <input type="range" class="b-slider" min="500" max="50000" step="500" value="3000" oninput="updateBudget(this.value)" />
+      <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: rgba(255,255,255,0.6); margin-top: 4px;">
+        <span style="color: var(--text-light);">₹500</span>
+        <span style="color: var(--text-light);">₹50,000</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Personalized Message</label>
+      <textarea class="form-textarea" placeholder="Write a heartfelt message for your loved one... (Our AI can help generate one!)"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Surprise Preferences</label>
+      <select class="form-select">
+        <option>Full Surprise (they know nothing)</option>
+        <option>Semi-surprise (they know something is planned)</option>
+        <option>Coordinated celebration (they are involved)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Their Interests / Themes <span style="font-weight:400; color:var(--text-light)">(helps AI plan better)</span></label>
+      <input class="form-input" placeholder="e.g. music, purple theme, travel, books, photography..." />
+    </div>
+
+    <div style="display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap;">
+      <button class="btn-primary" style="flex:1; min-width: 200px;" onclick="submitCelebration()">🎊 Create Celebration & Get AI Plan</button>
+      <button class="btn-secondary" onclick="showView('ai')">✨ Try AI Planner First</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ======================== AI PLANNER VIEW ======================== -->
+<div class="view" id="view-ai">
+<div class="ai-wrap">
+  <div class="ai-page-box">
+    <div class="ai-page-title">✨ AI Celebration Planner</div>
+    <div class="ai-page-sub">Powered by advanced AI — get a personalised, budget-optimised celebration plan in seconds</div>
+    <div class="ai-form-row">
+      <div class="ai-field"><label>Occasion</label><select id="ai-occasion"><option>Birthday</option><option>Anniversary</option><option>Proposal</option><option>Graduation</option><option>Festival</option></select></div>
+      <div class="ai-field"><label>Budget (₹)</label><input id="ai-budget" placeholder="e.g. 3000" value="3000" /></div>
+    </div>
+    <div class="ai-form-row">
+      <div class="ai-field"><label>Their Interests</label><input id="ai-interests" placeholder="music, travel, art..." value="music, purple theme" /></div>
+      <div class="ai-field"><label>City / Location</label><input id="ai-city" placeholder="Mumbai, Delhi..." value="Bengaluru" /></div>
+    </div>
+    <div class="ai-field" style="margin-top: 0.5rem;"><label>Additional Details</label><input id="ai-details" placeholder="Any special requests, memories, or preferences..." style="width:100%; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 10px; padding: 0.65rem 1rem; color: white; font-family: Inter; font-size: 0.9rem; outline: none;" /></div>
+    <button class="ai-generate-btn" onclick="generateFullPlan()">✨ Generate Complete Celebration Plan</button>
+  </div>
+
+  <div class="ai-result-panel" id="ai-full-result" style="display:none">
+    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;">
+      <div style="width: 40px; height: 40px; background: linear-gradient(135deg, var(--lavender-dark), var(--pink-dark)); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">🤖</div>
+      <div><div style="font-weight: 700; color: var(--text-dark);">Your AI Celebration Plan is Ready!</div><div style="font-size: 0.8rem; color: var(--text-light);">Personalised for your loved one · Based on ₹<span id="plan-budget">3000</span> budget</div></div>
+    </div>
+    <div class="ai-result-tabs">
+      <button class="ai-tab active" onclick="switchTab(this,'theme')">🎨 Theme</button>
+      <button class="ai-tab" onclick="switchTab(this,'gifts')">🎁 Gifts</button>
+      <button class="ai-tab" onclick="switchTab(this,'timeline')">⏰ Timeline</button>
+      <button class="ai-tab" onclick="switchTab(this,'message')">💌 Message</button>
+      <button class="ai-tab" onclick="switchTab(this,'budget')">💰 Budget</button>
+    </div>
+    <div id="ai-tab-content"></div>
+    <div style="margin-top: 1.5rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+      <button class="btn-primary" onclick="showView('create'); launchConfetti();" style="flex:1; min-width: 160px;">🎊 Book This Plan</button>
+      <button class="btn-secondary" onclick="showView('vendors')" style="flex:1; min-width: 160px;">View Vendors</button>
+    </div>
+  </div>
+
+  <div id="ai-loading" style="display:none; text-align:center; padding: 3rem;">
+    <div style="font-size: 3rem; margin-bottom: 1rem;">✨</div>
+    <div style="font-weight: 700; color: var(--text-dark); font-size: 1.1rem;">Your AI Planner is crafting the perfect celebration...</div>
+    <div style="color: var(--text-light); font-size: 0.88rem; margin-top: 0.5rem;">Analysing preferences, vendors, themes, and budget...</div>
+    <div style="margin-top: 1.5rem; display: flex; justify-content: center; gap: 0.5rem;">
+      <div style="width: 10px; height: 10px; background: var(--lavender-dark); border-radius: 50%; animation: pulse 1s 0s infinite;"></div>
+      <div style="width: 10px; height: 10px; background: var(--pink-dark); border-radius: 50%; animation: pulse 1s 0.3s infinite;"></div>
+      <div style="width: 10px; height: 10px; background: var(--gold); border-radius: 50%; animation: pulse 1s 0.6s infinite;"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ======================== TRACKING VIEW ======================== -->
+<div class="view" id="view-track">
+<div class="track-wrap">
+  <div class="track-header">
+    <div>
+      <div class="track-title">🎂 Mom's Birthday Celebration</div>
+      <div class="track-id">Booking #MB-2025-0614 · Coimbatore</div>
+    </div>
+    <div class="live-badge"><div class="live-dot"></div> LIVE</div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin-bottom: 1.5rem;">
+    <div style="background: var(--white); border: 1px solid var(--glass-border); border-radius: 14px; padding: 1rem; text-align:center;"><div style="font-size: 1.5rem;">🎂</div><div style="font-weight:700; font-size:0.85rem; color:var(--text-dark); margin-top:4px;">Cake Shop</div><div style="font-size:0.75rem; color:#10b981; font-weight:600; margin-top:2px;">✓ Confirmed</div></div>
+    <div style="background: var(--white); border: 1px solid var(--glass-border); border-radius: 14px; padding: 1rem; text-align:center;"><div style="font-size: 1.5rem;">🎊</div><div style="font-weight:700; font-size:0.85rem; color:var(--text-dark); margin-top:4px;">Decorator</div><div style="font-size:0.75rem; color:var(--gold); font-weight:600; margin-top:2px;">⏳ In Progress</div></div>
+    <div style="background: var(--white); border: 1px solid var(--glass-border); border-radius: 14px; padding: 1rem; text-align:center;"><div style="font-size: 1.5rem;">📸</div><div style="font-weight:700; font-size:0.85rem; color:var(--text-dark); margin-top:4px;">Photographer</div><div style="font-size:0.75rem; color:var(--lavender-dark); font-weight:600; margin-top:2px;">📍 Arriving 6PM</div></div>
+  </div>
+
+  <div class="panel" style="margin-bottom: 1.5rem;">
+    <h3>📍 Live Event Timeline</h3>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot done"></div>
+        <div class="tl-card">
+          <div class="tl-title">✅ Booking Confirmed</div>
+          <div class="tl-time">June 14 · 10:30 AM</div>
+          <div class="tl-desc">All 3 vendors confirmed. Payment secured. Celebration plan locked in.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot done"></div>
+        <div class="tl-card">
+          <div class="tl-title">✅ Cake Baked & Ready</div>
+          <div class="tl-time">June 14 · 2:15 PM</div>
+          <div class="tl-desc">Sweet Moments Bakery confirmed: a 2-layer vanilla-rose cake with gold lettering. Photo uploaded by vendor.</div>
+          <div class="tl-photo">📸 Cake photo uploaded by vendor</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot current"></div>
+        <div class="tl-card" style="border: 2px solid var(--gold); background: var(--gold-light);">
+          <div class="tl-title">🔄 Decoration in Progress</div>
+          <div class="tl-time">June 14 · 4:00 PM — NOW</div>
+          <div class="tl-desc">Decorator "Bloom Events" is setting up lavender balloon arch and fairy lights at the venue. ETA: 45 minutes to complete.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-card" style="opacity: 0.6;">
+          <div class="tl-title">📸 Photographer Arrives</div>
+          <div class="tl-time">June 14 · 6:00 PM</div>
+          <div class="tl-desc">Rahul Photography arriving at venue 1 hour before celebration begins.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-card" style="opacity: 0.6;">
+          <div class="tl-title">🎉 Surprise Moment</div>
+          <div class="tl-time">June 14 · 7:00 PM</div>
+          <div class="tl-desc">The celebration begins! You'll receive a live video link to watch the reaction.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>💬 Vendor Messages</h3>
+    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+      <div style="background: var(--lavender-light); border-radius: 12px; padding: 1rem; border-left: 4px solid var(--lavender-dark);"><div style="font-weight: 700; font-size: 0.82rem; color: var(--lavender-dark);">🎂 Sweet Moments Bakery</div><div style="font-size: 0.85rem; color: var(--text-mid); margin-top: 4px;">"The birthday cake is ready! 2-layer vanilla rose with 'Happy Birthday Amma 🌸' in gold. Delivering at 5:30 PM on the dot."</div><div style="font-size: 0.72rem; color: var(--text-light); margin-top: 4px;">2:15 PM · June 14</div></div>
+      <div style="background: var(--pink-light); border-radius: 12px; padding: 1rem; border-left: 4px solid var(--pink-dark);"><div style="font-weight: 700; font-size: 0.82rem; color: var(--pink-dark);">🎊 Bloom Events (Decorator)</div><div style="font-size: 0.85rem; color: var(--text-mid); margin-top: 4px;">"Setting up now! The lavender balloon arch looks stunning. Adding fairy light canopy next. Your mom is going to absolutely love this. 🥹"</div><div style="font-size: 0.72rem; color: var(--text-light); margin-top: 4px;">4:12 PM · June 14</div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ======================== GALLERY VIEW ======================== -->
+<div class="view" id="view-gallery">
+<div class="gallery-wrap">
+  <div style="margin-bottom: 2rem;">
+    <div class="section-tag">📸 Memory Gallery</div>
+    <h2 style="font-family: Playfair Display, serif; font-size: 2rem; color: var(--text-dark); margin-top: 0.5rem;">Your Precious Memories</h2>
+    <p style="color: var(--text-light); margin-top: 0.25rem;">287 memories across 14 celebrations</p>
+  </div>
+  <div class="gallery-filters">
+    <button class="gf-btn active" onclick="filterGallery(this,'all')">All</button>
+    <button class="gf-btn" onclick="filterGallery(this,'birthday')">🎂 Birthdays</button>
+    <button class="gf-btn" onclick="filterGallery(this,'anniversary')">💑 Anniversaries</button>
+    <button class="gf-btn" onclick="filterGallery(this,'graduation')">🎓 Graduations</button>
+    <button class="gf-btn" onclick="filterGallery(this,'photos')">📸 Photos</button>
+    <button class="gf-btn" onclick="filterGallery(this,'videos')">🎬 Videos</button>
+  </div>
+  <div class="gallery-grid" id="gallery-grid"></div>
+</div>
+</div>
+
+<!-- ======================== VENDORS VIEW ======================== -->
+<div class="view" id="view-vendors">
+<div class="vendor-wrap">
+  <div style="margin-bottom: 1.5rem;">
+    <div class="section-tag">🛍️ Vendor Marketplace</div>
+    <h2 style="font-family: Playfair Display, serif; font-size: 2rem; color: var(--text-dark); margin-top: 0.5rem;">Find the Perfect Vendor</h2>
+  </div>
+  <div class="vendor-search">
+    <input placeholder="🔍 Search vendors by name, service, or city..." />
+    <select class="form-select" style="width: auto; border-radius: 50px; background: var(--white); border-color: var(--lavender-light);">
+      <option>All Services</option>
+      <option>Cakes</option>
+      <option>Decorators</option>
+      <option>Photographers</option>
+      <option>Musicians</option>
+      <option>Gifts</option>
+    </select>
+    <select class="form-select" style="width: auto; border-radius: 50px; background: var(--white); border-color: var(--lavender-light);">
+      <option>All Cities</option>
+      <option>Bengaluru</option>
+      <option>Mumbai</option>
+      <option>Delhi</option>
+      <option>Chennai</option>
+    </select>
+  </div>
+  <div class="vendor-full-grid" id="vendor-full-grid"></div>
+</div>
+</div>
+
+</div><!-- end main -->
+
+<script>
+  // ======================== NAVIGATION ========================
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + name).classList.add('active');
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('current'));
+    const el = document.getElementById('nav-' + name);
+    if(el) el.classList.add('current');
+    window.scrollTo(0,0);
+    if(name === 'gallery') renderGallery();
+    if(name === 'vendors') renderVendors();
+  }
+
+  // ======================== CONFETTI ========================
+  function launchConfetti() {
+    const colors = ['#c4b5fd','#f9a8d4','#fbbf24','#a78bfa','#f472b6','#34d399','#60a5fa'];
+    const container = document.getElementById('confetti-container');
+    for(let i = 0; i < 80; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti-piece';
+      c.style.cssText = `left:${Math.random()*100}vw; top:${Math.random()*-10}vh; background:${colors[Math.floor(Math.random()*colors.length)]}; transform:rotate(${Math.random()*360}deg); width:${6+Math.random()*8}px; height:${6+Math.random()*8}px; border-radius:${Math.random()>0.5?'50%':'2px'};`;
+      container.appendChild(c);
+      c.animate([
+        {opacity:1, transform:`translateY(0) rotate(${Math.random()*360}deg)`, offset:0},
+        {opacity:0.8, transform:`translateY(${30+Math.random()*40}vh) rotate(${Math.random()*720}deg)`, offset:0.7},
+        {opacity:0, transform:`translateY(${80+Math.random()*30}vh) rotate(${Math.random()*1080}deg)`, offset:1}
+      ], {duration: 2000 + Math.random()*2000, delay: Math.random()*800, easing:'cubic-bezier(0.25,0.46,0.45,0.94)', fill:'forwards'}).onfinish = ()=>c.remove();
+    }
+  }
+
+  // ======================== TOAST ========================
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3200);
+  }
+
+  // ======================== COUNTERS ========================
+  function animateCounter(el, target, suffix='') {
+    let current = 0;
+    const step = target / 60;
+    const timer = setInterval(() => {
+      current = Math.min(current + step, target);
+      el.textContent = Math.round(current).toLocaleString('en-IN') + suffix;
+      if(current >= target) clearInterval(timer);
+    }, 30);
+  }
+  setTimeout(() => {
+    animateCounter(document.getElementById('cnt1'), 12847, '+');
+    animateCounter(document.getElementById('cnt2'), 240, '+');
+    animateCounter(document.getElementById('cnt3'), 3600, '+');
+    animateCounter(document.getElementById('cnt4'), 48000, '+');
+  }, 600);
+
+  // ======================== BUDGET SLIDER ========================
+  function updateBudget(val) {
+    document.getElementById('budget-val').textContent = '₹' + parseInt(val).toLocaleString('en-IN');
+  }
+
+  // ======================== EVENT PICKER ========================
+  function pickEvent(el) {
+    document.querySelectorAll('.event-pick').forEach(e => e.classList.remove('sel'));
+    el.classList.add('sel');
+  }
+
+  // ======================== AI DEMO (HERO) ========================
+  function fillDemo(chip, text) {
+    document.querySelectorAll('.ai-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    document.getElementById('demo-input').value = text;
+  }
+
+  const demoPlans = {
+    'Music': ["🎵 Theme: Indie Music Night with purple fairy lights and vinyl record decor","🎂 Cake: Chocolate ganache with music note design (est. ₹650)","🎁 Gifts: Bluetooth speaker + personalised playlist poster","🎶 Activities: Acoustic guitarist performance for 30 mins","⏰ Timeline: Setup 5PM → Surprise 6PM → Celebration ends 9PM"],
+    'Romantic': ["🌅 Theme: Sunset beach dinner with candles and rose petals","🍽️ Setting: Private table at a sea-facing restaurant","💐 Flowers: 50 red roses + personalised message board","🎶 Music: Soft classical violin background","⏰ Timeline: Reservation 7PM → Champagne toast → Dessert surprise 8:30PM"],
+    'Graduation': ["🎓 Theme: Literary celebration with golden & maroon accents","🎂 Cake: Book-shaped fondant cake with name & degree","🎁 Gifts: Personalised journal + bestseller collection","📸 Photo wall: Academic journey collage backdrop","⏰ Timeline: Setup 3PM → Surprise 5PM → Family dinner 7PM"],
+    'Childhood': ["🌈 Theme: 90s nostalgia — retro games, polaroids, old photos","🎂 Cake: Vintage-style with throwback photos on edible prints","🎁 Gifts: Personalised friendship timeline scrapbook","🎮 Activities: Board games, retro playlist","⏰ Timeline: Games 4PM → Cake 6PM → Memory slideshow 7PM"]
+  };
+
+  function runAIDemo() {
+    const input = document.getElementById('demo-input').value;
+    const result = document.getElementById('demo-result');
+    if(!input.trim()){ showToast('Please describe your loved one first!'); return; }
+    result.classList.remove('show');
+    result.innerHTML = '<div style="opacity:0.7; font-size:0.85rem;">✨ Generating personalised plan...</div>';
+    result.classList.add('show');
+    setTimeout(() => {
+      const key = Object.keys(demoPlans).find(k => input.includes(k)) || 'Music';
+      const plan = demoPlans[key] || demoPlans['Music'];
+      result.innerHTML = plan.map(item => `<div class="ai-result-item"><div class="ai-dot"></div><div>${item}</div></div>`).join('');
+    }, 1400);
+  }
+
+  // ======================== AI PLANNER (FULL PAGE) ========================
+  const tabData = {
+    theme: [
+      {head: "🎨 Purple Music Night Theme", body: "Lavender balloon arch with fairy lights, vinyl record wall art, purple satin table runners, and miniature music instruments as table centrepieces.", accent:''},
+      {head: "🕯️ Ambience Setup", body: "Warm string lights + purple LED uplighting. Acoustic corner with a small stage for the performer. Polaroid camera station for memories.", accent:'pink'},
+      {head: "🎵 Music Curation", body: "Personalised playlist mixing indie, classic Bollywood, and acoustic covers. Consider a 30-min live acoustic performance.", accent:'gold'},
+    ],
+    gifts: [
+      {head: "🎁 Primary Gift: Smart Bluetooth Speaker", body: "Premium quality speaker with personalised laser engraving. Budget: ₹1,200. Pair with a handwritten letter and the shared playlist link.", accent:''},
+      {head: "💜 Secondary: Personalised Poster", body: "Spotify-style 'Our Playlist' art print featuring their favourite songs. Framed and wrapped. Budget: ₹350.", accent:'pink'},
+      {head: "🌸 Surprise Touch: Flower Box", body: "Purple lavender & white lily box arrangement with a message card hidden inside. Budget: ₹400.", accent:'gold'},
+    ],
+    timeline: [
+      {head: "⏰ 4:00 PM — Venue Setup", body: "Decorator arrives. Balloon arch, fairy lights, music station, and photo wall installed. Cake collected from bakery.", accent:''},
+      {head: "⏰ 5:30 PM — Final Checks", body: "Photographer arrives. Vendor sends you a live preview video. All gifts placed. Playlist starts softly.", accent:'pink'},
+      {head: "⏰ 6:00 PM — The Surprise!", body: "Guest of honour arrives. Confetti burst, everyone surprises them. Live video link sent to you instantly.", accent:'gold'},
+      {head: "⏰ 7:00 PM — Celebration", body: "Cake cutting, gift opening, live music performance, group photos. Memory gallery automatically captures all media.", accent:''},
+    ],
+    message: [
+      {head: "💌 Heartfelt Message from AI", body: "\"Distance can never dim the light of our bond. Today, I wanted every corner of your world to feel my love — because you deserve to be celebrated in the grandest way, every single day. Happy Birthday! 🌸\"", accent:''},
+      {head: "🎙️ Voice Message Idea", body: "Record a 2-minute voice note sharing your favourite memory together. Our platform will play it during the cake cutting — guaranteed tears of joy.", accent:'pink'},
+    ],
+    budget: [
+      {head: "💰 Budget Breakdown — ₹3,000", body: "Cake: ₹650 · Decorations: ₹800 · Flowers: ₹400 · Photographer (2hrs): ₹700 · Live Acoustic (30min): ₹450", accent:''},
+      {head: "💡 AI Optimisation Tip", body: "Combining cake + decoration order from our vendor 'Sweet Bloom' saves ₹180. Total optimised spend: ₹2,820 — ₹180 saved for a custom gift wrap upgrade!", accent:'gold'},
+    ]
+  };
+
+  let currentTab = 'theme';
+
+  function switchTab(el, tab) {
+    document.querySelectorAll('.ai-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    currentTab = tab;
+    renderTab(tab);
+  }
+
+  function renderTab(tab) {
+    const content = document.getElementById('ai-tab-content');
+    const cards = tabData[tab] || [];
+    content.innerHTML = cards.map(c => `<div class="ai-card ${c.accent}"><div class="ai-card-head">${c.head}</div><div class="ai-card-body">${c.body}</div></div>`).join('');
+  }
+
+  function generateFullPlan() {
+    const budget = document.getElementById('ai-budget').value || '3000';
+    document.getElementById('ai-loading').style.display = 'block';
+    document.getElementById('ai-full-result').style.display = 'none';
+    setTimeout(() => {
+      document.getElementById('ai-loading').style.display = 'none';
+      document.getElementById('ai-full-result').style.display = 'block';
+      document.getElementById('plan-budget').textContent = parseInt(budget).toLocaleString('en-IN');
+      renderTab('theme');
+      showToast('✨ AI plan generated! Scroll to see your celebration blueprint.');
+    }, 2200);
+  }
+
+  // ======================== GALLERY ========================
+  const memoryItems = [
+    {emoji:'🎂',title:"Mom's 60th Birthday",date:"June 2024",type:"Photo",bg:"linear-gradient(135deg,#ede9fe,#fce7f3)"},
+    {emoji:'💑',title:"Rohan & Priya Anniversary",date:"March 2024",type:"Video",bg:"linear-gradient(135deg,#fce7f3,#fef3c7)"},
+    {emoji:'🎓',title:"Aarav Graduation",date:"May 2024",type:"Photo",bg:"linear-gradient(135deg,#e0f2fe,#ede9fe)"},
+    {emoji:'💍',title:"Kavya's Proposal",date:"Feb 2024",type:"Video",bg:"linear-gradient(135deg,#fef3c7,#fce7f3)"},
+    {emoji:'🎆',title:"Diwali Surprise",date:"Nov 2023",type:"Photo",bg:"linear-gradient(135deg,#fef3c7,#fef9c3)"},
+    {emoji:'🤝',title:"Anika Friendship Day",date:"Aug 2023",type:"Photo",bg:"linear-gradient(135deg,#ede9fe,#e0f2fe)"},
+    {emoji:'🎂',title:"Dad's Birthday",date:"Sep 2023",type:"Video",bg:"linear-gradient(135deg,#d1fae5,#ede9fe)"},
+    {emoji:'💑',title:"Parents' Anniversary",date:"July 2023",type:"Photo",bg:"linear-gradient(135deg,#fce7f3,#ede9fe)"},
+  ];
+
+  function renderGallery() {
+    const g = document.getElementById('gallery-grid');
+    g.innerHTML = memoryItems.map(m => `
+      <div class="gallery-card" onclick="showToast('Opening: ${m.title} 📸')">
+        <div class="gallery-bg" style="background:${m.bg}">${m.emoji}</div>
+        <div class="gallery-overlay">
+          <div class="gallery-overlay-title">${m.title}</div>
+          <div class="gallery-overlay-date">${m.date}</div>
+        </div>
+        <div class="gallery-type">${m.type === 'Video' ? '🎬' : '📸'} ${m.type}</div>
+      </div>`).join('');
+  }
+
+  function filterGallery(btn, type) {
+    document.querySelectorAll('.gf-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    showToast(`Showing ${type === 'all' ? 'all' : type} memories`);
+  }
+
+  // ======================== VENDORS ========================
+  const vendorList = [
+    {name:"Sweet Moments Bakery",type:"Cake Artisan",emoji:"🎂",rating:"4.9 ★",price:"From ₹500",bg:"linear-gradient(135deg,#fef3c7,#fce7f3)"},
+    {name:"Bloom Events",type:"Decorator",emoji:"🎊",rating:"4.8 ★",price:"From ₹800",bg:"linear-gradient(135deg,#ede9fe,#e0f2fe)"},
+    {name:"Lens of Love",type:"Photographer",emoji:"📸",rating:"4.9 ★",price:"From ₹700",bg:"linear-gradient(135deg,#e0f2fe,#fce7f3)"},
+    {name:"Melody Makers",type:"Live Music",emoji:"🎵",rating:"4.7 ★",price:"From ₹450",bg:"linear-gradient(135deg,#fce7f3,#fef3c7)"},
+    {name:"The Gift Studio",type:"Gift Store",emoji:"🎁",rating:"4.8 ★",price:"From ₹300",bg:"linear-gradient(135deg,#d1fae5,#ede9fe)"},
+    {name:"Flash Moments",type:"Flash Surprise",emoji:"🎭",rating:"4.9 ★",price:"From ₹1,200",bg:"linear-gradient(135deg,#fef9c3,#fce7f3)"},
+    {name:"Floral Affection",type:"Florist",emoji:"🌸",rating:"4.8 ★",price:"From ₹350",bg:"linear-gradient(135deg,#fce7f3,#ede9fe)"},
+    {name:"Snap Happy",type:"Videographer",emoji:"🎬",rating:"4.7 ★",price:"From ₹1,000",bg:"linear-gradient(135deg,#ede9fe,#d1fae5)"},
+  ];
+
+  function renderVendors() {
+    const g = document.getElementById('vendor-full-grid');
+    g.innerHTML = vendorList.map(v => `
+      <div class="vendor-full-card">
+        <div class="vendor-card-top" style="background:${v.bg}">${v.emoji}</div>
+        <div class="vendor-card-body">
+          <div class="vendor-card-name">${v.name}</div>
+          <div class="vendor-card-type">${v.type}</div>
+          <div class="vendor-card-footer">
+            <span class="vendor-rating">${v.rating}</span>
+            <span class="vendor-price">${v.price}</span>
+          </div>
+          <button class="vendor-book-btn" onclick="showToast('Booking ${v.name}! Redirecting to checkout... 🎊')">Book Now</button>
+        </div>
+      </div>`).join('');
+  }
+
+  // ======================== SUBMIT ========================
+  function submitCelebration() {
+    const name = document.getElementById('rcvr-name').value;
+    if(!name.trim()){ showToast('Please enter the receiver\'s name'); return; }
+    launchConfetti();
+    showToast(`🎊 Celebration for ${name} created! AI plan generating...`);
+    setTimeout(() => showView('track'), 1200);
+  }
+
+  // ======================== GALLERY RENDER ON LOAD ========================
+  renderGallery();
+  renderVendors();
+</script>
+</body>
+</html>
